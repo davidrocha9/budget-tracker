@@ -15,6 +15,7 @@ import {
 import { FileDropzone } from "@/components/ui/file-dropzone"
 import { Label } from "@/components/ui/label"
 import { parseRevolutCsv, useFileParser } from "@/hooks/use-file-parser"
+import { useDashboard } from "@/contexts/dashboard-context";
 
 interface ImportDialogProps {
   open: boolean
@@ -28,6 +29,7 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
   const [isUploading, setIsUploading] = React.useState(false)
   const { readAsText } = useFileParser()
+  const { addTransactions } = useDashboard();
 
   const handleFileSelect = (file: File) => {
     setSelectedFile(file)
@@ -42,23 +44,35 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({
     setIsUploading(true)
 
     try {
-      // Read and parse file contents. For now, parse Revolut CSV format.
-      const { contentText } = await readAsText(selectedFile)
-      const transactions = contentText ? parseRevolutCsv(contentText) : []
-      // eslint-disable-next-line no-console
-      console.log("[ImportDialog] Parsed transactions:", transactions)
+      // Read and parse file contents
+      const { contentText } = await readAsText(selectedFile);
+      const transactions = contentText ? parseRevolutCsv(contentText) : [];
 
-      toast.success(`Parsed ${transactions.length} transactions for Revolut`, {
-        description: `From ${selectedFile.name}`,
-      })
+      if (transactions.length === 0) {
+        toast.error("No transactions found", {
+          description: "The CSV file appears to be empty or invalid.",
+        });
+        return;
+      }
+
+      // Save transactions to local storage
+      addTransactions(transactions);
+
+      // Log for debugging
+      console.log("[ImportDialog] Imported transactions:", transactions);
+
+      toast.success(`Successfully imported ${transactions.length} transactions`, {
+        description: `From ${selectedFile.name} - Saved to local storage`,
+      });
 
       // Reset form and close dialog
-      setSelectedFile(null)
-      onOpenChange(false)
+      setSelectedFile(null);
+      onOpenChange(false);
     } catch (error) {
+      console.error("Import error:", error);
       toast.error("Import failed", {
-        description: "An unexpected error occurred. Please try again.",
-      })
+        description: "Failed to parse or save transactions. Please check the file format.",
+      });
     } finally {
       setIsUploading(false)
     }
