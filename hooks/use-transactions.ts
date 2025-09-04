@@ -21,11 +21,12 @@ export const useTransactions = () => {
   // Load transactions from localStorage on mount
   React.useEffect(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored) {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+      /*if (stored) {
         const parsed = JSON.parse(stored) as Transaction[]
         setTransactions(parsed)
-      }
+      }*/
     } catch (error) {
       console.error("Failed to load transactions from localStorage:", error)
     } finally {

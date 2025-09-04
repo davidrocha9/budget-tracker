@@ -35,6 +35,17 @@ export const schema = z.object({
   status: z.string(),
 });
 
+// Normalize transaction type labels for display
+const formatTransactionType = (rawType: string): string => {
+  if (!rawType) return "";
+  const normalized = rawType.toLowerCase().replace(/\s+/g, "");
+  const topUpAliases = new Set(["topup", "top-up"]);
+  if (topUpAliases.has(normalized)) {
+    return "Top-up";
+  }
+  return rawType;
+};
+
 const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     accessorKey: "description",
@@ -52,7 +63,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     cell: ({ row }) => (
       <div className="w-32">
         <Badge variant="outline" className="text-muted-foreground px-1.5">
-          {row.original.type}
+          {formatTransactionType(row.original.type)}
         </Badge>
       </div>
     ),

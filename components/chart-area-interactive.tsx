@@ -70,10 +70,29 @@ export function ChartAreaInteractive() {
     const startDate = new Date(now);
     startDate.setMonth(startDate.getMonth() - monthsToSubtract);
 
-    return chartData.filter((item) => {
+    const startDateStr = startDate.toISOString().split("T")[0];
+    const endDateStr = now.toISOString().split("T")[0];
+
+    // Filter to the selected range
+    const inRange = chartData.filter((item) => {
       const date = new Date(item.date);
       return date >= startDate;
     });
+
+    // Pad with zeros when there isn't enough data to cover the whole range
+    if (inRange.length === 0) {
+      return [
+        { date: startDateStr, netAmount: 0 },
+        { date: endDateStr, netAmount: 0 },
+      ];
+    }
+
+    const firstPointDate = new Date(inRange[0].date);
+    if (firstPointDate > startDate) {
+      inRange.unshift({ date: startDateStr, netAmount: 0 });
+    }
+
+    return inRange;
   }, [chartData, timeRange]);
 
   return (
