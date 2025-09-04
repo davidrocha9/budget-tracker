@@ -38,6 +38,8 @@ export const useTransactions = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newTransactions))
       setTransactions(newTransactions)
+
+      console.log("Saved transactions to localStorage:", newTransactions);
     } catch (error) {
       console.error("Failed to save transactions to localStorage:", error)
     }
